@@ -17,10 +17,7 @@ import net.minecraft.nbt.NbtByte;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
-import net.minecraft.recipe.CraftingRecipe;
-import net.minecraft.recipe.Recipe;
-import net.minecraft.recipe.RecipeMatcher;
-import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.*;
 import net.minecraft.recipe.book.RecipeBookCategory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;
@@ -72,8 +69,8 @@ public class StorageProcessorScreenHandler extends StorageAssessorScreenHandler 
     }
 
     @Override
-    public boolean matches(Recipe<? super RecipeInputInventory> recipe) {
-        return recipe.matches(this.input, this.player.getWorld());
+    public boolean matches(RecipeEntry<? extends Recipe<RecipeInputInventory>> recipe) {
+        return recipe.value().matches(this.input, this.player.getWorld());
     }
 
     @Override
@@ -180,12 +177,12 @@ public class StorageProcessorScreenHandler extends StorageAssessorScreenHandler 
 
     protected static void updateResult(ScreenHandler handler, World world, PlayerEntity player, RecipeInputInventory craftingInventory, CraftingResultInventory resultInventory) {
         ItemStack itemStack2;
-        CraftingRecipe craftingRecipe;
+        RecipeEntry<CraftingRecipe> craftingRecipe;
         if (world.isClient) return;
         ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity) player;
         ItemStack itemStack = ItemStack.EMPTY;
-        Optional<CraftingRecipe> optional = world.getServer().getRecipeManager().getFirstMatch(RecipeType.CRAFTING, craftingInventory, world);
-        if (optional.isPresent() && resultInventory.shouldCraftRecipe(world, serverPlayerEntity, craftingRecipe = optional.get()) && (itemStack2 = craftingRecipe.craft(craftingInventory, world.getRegistryManager())).isItemEnabled(world.getEnabledFeatures())) {
+        Optional<RecipeEntry<CraftingRecipe>> optional = world.getServer().getRecipeManager().getFirstMatch(RecipeType.CRAFTING, craftingInventory, world);
+        if (optional.isPresent() && resultInventory.shouldCraftRecipe(world, serverPlayerEntity, craftingRecipe = optional.get()) && (itemStack2 = craftingRecipe.value().craft(craftingInventory, world.getRegistryManager())).isItemEnabled(world.getEnabledFeatures())) {
             itemStack = itemStack2;
         }
         resultInventory.setStack(0, itemStack);

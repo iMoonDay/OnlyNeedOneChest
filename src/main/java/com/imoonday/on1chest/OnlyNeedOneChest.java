@@ -45,7 +45,7 @@ public class OnlyNeedOneChest implements ModInitializer {
 
     private void registerGlobalReceiver() {
         ServerPlayNetworking.registerGlobalReceiver(NetworkHandler.C2S, (server, player, handler, buf, sender) -> {
-            NbtCompound nbt = buf.readUnlimitedNbt();
+            NbtCompound nbt = buf.readNbt();
             server.execute(() -> {
                 if (player.currentScreenHandler instanceof IScreenDataReceiver receiver) {
                     receiver.receive(nbt);

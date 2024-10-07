@@ -1,9 +1,10 @@
 package com.imoonday.on1chest.screen.widgets;
 
-import com.imoonday.on1chest.mixin.IconWidgetAccessor;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.widget.IconWidget;
+import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.screen.ScreenTexts;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,9 +12,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
-public class ButtonIconWidget extends IconWidget {
+public class ButtonIconWidget extends ClickableWidget {
 
     private final Map<Integer, Consumer<ButtonIconWidget>> actions = new HashMap<>();
+    private final Identifier texture;
     @Nullable
     private final Identifier hoveredTexture;
     private float textureU = 0.0f;
@@ -24,14 +26,12 @@ public class ButtonIconWidget extends IconWidget {
     private int textureHeight;
 
     public ButtonIconWidget(int width, int height, Identifier texture, @Nullable Identifier hoveredTexture) {
-        super(width, height, texture);
-        this.hoveredTexture = hoveredTexture;
-        this.textureWidth = width;
-        this.textureHeight = height;
+        this(0, 0, width, height, texture, hoveredTexture);
     }
 
     public ButtonIconWidget(int x, int y, int width, int height, Identifier texture, @Nullable Identifier hoveredTexture) {
-        super(x, y, width, height, texture);
+        super(x, y, width, height, ScreenTexts.EMPTY);
+        this.texture = texture;
         this.hoveredTexture = hoveredTexture;
         this.textureWidth = width;
         this.textureHeight = height;
@@ -107,6 +107,11 @@ public class ButtonIconWidget extends IconWidget {
     }
 
     @Override
+    protected void appendClickableNarrations(NarrationMessageBuilder builder) {
+
+    }
+
+    @Override
     public void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
         int i = this.getWidth();
         int j = this.getHeight();
@@ -117,7 +122,7 @@ public class ButtonIconWidget extends IconWidget {
         if (this.hoveredTexture != null && this.isMouseOver(mouseX, mouseY)) {
             context.drawTexture(this.hoveredTexture, x, y, getHoveredTextureU(), getHoveredTextureV(), i, j, textureWidth, textureHeight);
         } else {
-            context.drawTexture(((IconWidgetAccessor) this).getTexture(), x, y, getTextureU(), getTextureV(), i, j, textureWidth, textureHeight);
+            context.drawTexture(this.texture, x, y, getTextureU(), getTextureV(), i, j, textureWidth, textureHeight);
         }
     }
 }

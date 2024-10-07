@@ -94,7 +94,7 @@ public class OnlyNeedOneChestClient implements ClientModInitializer {
     @Environment(EnvType.CLIENT)
     private void registerGlobalReceiver() {
         ClientPlayNetworking.registerGlobalReceiver(NetworkHandler.S2C, (client, handler, buf, sender) -> {
-            NbtCompound nbt = buf.readUnlimitedNbt();
+            NbtCompound nbt = buf.readNbt();
             client.execute(() -> {
                 if (client.currentScreen instanceof IScreenDataReceiver receiver) {
                     receiver.receive(nbt);

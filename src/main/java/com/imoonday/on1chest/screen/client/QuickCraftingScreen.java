@@ -12,6 +12,7 @@ import com.imoonday.on1chest.utils.CraftingRecipeTreeManager;
 import com.imoonday.on1chest.utils.ItemStack2ObjectMap;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -41,6 +42,8 @@ import java.util.stream.Stream;
 public class QuickCraftingScreen extends HandledScreen<QuickCraftingScreenHandler> implements IScreenDataReceiver {
 
     private static final Identifier TEXTURE = OnlyNeedOneChest.id("textures/gui/quick_crafting.png");
+    private static final ButtonTextures PAGE_FORWARD_TEXTURES = new ButtonTextures(new Identifier("recipe_book/page_forward"), new Identifier("recipe_book/page_forward_highlighted"));
+    private static final ButtonTextures PAGE_BACKWARD_TEXTURES = new ButtonTextures(new Identifier("recipe_book/page_backward"), new Identifier("recipe_book/page_backward_highlighted"));
     private static final Identifier RECIPE_BOOK = new Identifier("textures/gui/recipe_book.png");
     public static final Identifier CRAFT_ID = OnlyNeedOneChest.id("textures/button/craft.png");
     public static final Identifier CRAFT_ON_ID = OnlyNeedOneChest.id("textures/button/craft_on.png");
@@ -83,7 +86,7 @@ public class QuickCraftingScreen extends HandledScreen<QuickCraftingScreenHandle
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context);
+        this.renderBackground(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
         drawPage(context);
         renderDisplayStacks(context, mouseX, mouseY, delta);
@@ -173,10 +176,10 @@ public class QuickCraftingScreen extends HandledScreen<QuickCraftingScreenHandle
         this.reset();
         this.addDrawableChild(this.searchField);
         this.nextPageButton = new ToggleButtonWidget(this.x + 93 - RECIPE_WIDTH, this.y + 137, 12, 17, false);
-        this.nextPageButton.setTextureUV(1, 208, 13, 18, RECIPE_BOOK);
+        this.nextPageButton.setTextures(PAGE_FORWARD_TEXTURES);
         this.addDrawableChild(this.nextPageButton);
         this.prevPageButton = new ToggleButtonWidget(this.x + 38 - RECIPE_WIDTH, this.y + 137, 12, 17, true);
-        this.prevPageButton.setTextureUV(1, 208, 13, 18, RECIPE_BOOK);
+        this.prevPageButton.setTextures(PAGE_BACKWARD_TEXTURES);
         this.prevPageButton.visible = false;
         this.addDrawableChild(this.prevPageButton);
         this.craftButton = new ButtonIconWidget(this.x + 123, this.y + 37, 12, 12, CRAFT_ID, CRAFT_ON_ID);
@@ -436,7 +439,7 @@ public class QuickCraftingScreen extends HandledScreen<QuickCraftingScreenHandle
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double amount) {
         boolean shift = hasShiftDown();
         if (isClickInsideRecipeBook(mouseX, mouseY, false)) {
             if (this.prevPageButton.visible && this.prevPageButton.active && amount > 0) {
@@ -495,7 +498,7 @@ public class QuickCraftingScreen extends HandledScreen<QuickCraftingScreenHandle
                 onClickStack(amount > 0 ? 0 : 1, stack, false);
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, amount);
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, amount);
     }
 
     protected boolean isClickInsideResults(double mouseX, double mouseY) {

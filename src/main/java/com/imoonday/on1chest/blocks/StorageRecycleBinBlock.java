@@ -76,7 +76,7 @@ public class StorageRecycleBinBlock extends BlockWithEntity implements ConnectBl
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, ModBlockEntities.STORAGE_RECYCLE_BIN_BLOCK_ENTITY, StorageRecycleBinBlockEntity::tick);
+        return world.isClient ? null : validateTicker(type, ModBlockEntities.STORAGE_RECYCLE_BIN_BLOCK_ENTITY, StorageRecycleBinBlockEntity::tick);
     }
 
     @Override

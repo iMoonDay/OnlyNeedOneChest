@@ -38,7 +38,7 @@ public class RecipeProcessorBlock extends BlockWithEntity implements ConnectBloc
 
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, ModBlockEntities.RECIPE_PROCESSOR_BLOCK_ENTITY, RecipeProcessorBlockEntity::tick);
+        return world.isClient ? null : validateTicker(type, ModBlockEntities.RECIPE_PROCESSOR_BLOCK_ENTITY, RecipeProcessorBlockEntity::tick);
     }
 
     @Override

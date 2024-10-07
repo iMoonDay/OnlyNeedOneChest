@@ -18,6 +18,7 @@ import net.minecraft.inventory.RecipeInputInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.recipe.Recipe;
+import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.RecipeMatcher;
 import net.minecraft.recipe.book.RecipeBookCategory;
 import net.minecraft.screen.AbstractRecipeScreenHandler;
@@ -283,7 +284,7 @@ public class StorageAssessorScreenHandler extends AbstractRecipeScreenHandler<Re
     }
 
     @Override
-    public boolean matches(Recipe<? super RecipeInputInventory> recipe) {
+    public boolean matches(RecipeEntry<? extends Recipe<RecipeInputInventory>> recipe) {
         return false;
     }
 

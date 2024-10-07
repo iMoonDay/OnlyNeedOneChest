@@ -7,10 +7,7 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.*;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
-import net.minecraft.recipe.CraftingRecipe;
-import net.minecraft.recipe.Recipe;
-import net.minecraft.recipe.RecipeMatcher;
-import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.*;
 import net.minecraft.recipe.book.RecipeBookCategory;
 import net.minecraft.screen.AbstractRecipeScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;
@@ -173,14 +170,14 @@ public class RecipeProcessorScreenHandler extends AbstractRecipeScreenHandler<Re
 
     protected static void updateResult(RecipeProcessorScreenHandler handler, World world, PlayerEntity player, RecipeInputInventory craftingInventory, CraftingResultInventory resultInventory) {
         ItemStack itemStack2;
-        CraftingRecipe craftingRecipe = null;
+        RecipeEntry<CraftingRecipe> craftingRecipe = null;
         if (!(world instanceof ServerWorld serverWorld)) {
             return;
         }
         ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity) player;
         ItemStack itemStack = ItemStack.EMPTY;
-        Optional<CraftingRecipe> optional = serverWorld.getServer().getRecipeManager().getFirstMatch(RecipeType.CRAFTING, craftingInventory, world);
-        if (optional.isPresent() && resultInventory.shouldCraftRecipe(world, serverPlayerEntity, craftingRecipe = optional.get()) && (itemStack2 = craftingRecipe.craft(craftingInventory, world.getRegistryManager())).isItemEnabled(world.getEnabledFeatures())) {
+        Optional<RecipeEntry<CraftingRecipe>> optional = serverWorld.getServer().getRecipeManager().getFirstMatch(RecipeType.CRAFTING, craftingInventory, world);
+        if (optional.isPresent() && resultInventory.shouldCraftRecipe(world, serverPlayerEntity, craftingRecipe = optional.get()) && (itemStack2 = craftingRecipe.value().craft(craftingInventory, world.getRegistryManager())).isItemEnabled(world.getEnabledFeatures())) {
             itemStack = itemStack2;
         }
         ItemStack stack = handler.cards.getStack(0);
@@ -211,8 +208,8 @@ public class RecipeProcessorScreenHandler extends AbstractRecipeScreenHandler<Re
     }
 
     @Override
-    public boolean matches(Recipe<? super RecipeInputInventory> recipe) {
-        return recipe.matches(this.ingredients, this.player.getWorld());
+    public boolean matches(RecipeEntry<? extends Recipe<RecipeInputInventory>> recipe) {
+        return recipe.value().matches(this.ingredients, this.player.getWorld());
     }
 
     @Override

@@ -69,7 +69,7 @@ public abstract class StorageMemoryBlock extends BlockWithEntity implements Conn
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return checkType(type, ModBlockEntities.STORAGE_MEMORY_BLOCK_ENTITY, StorageMemoryBlockEntity::tick);
+        return validateTicker(type, ModBlockEntities.STORAGE_MEMORY_BLOCK_ENTITY, StorageMemoryBlockEntity::tick);
     }
 
     @Override

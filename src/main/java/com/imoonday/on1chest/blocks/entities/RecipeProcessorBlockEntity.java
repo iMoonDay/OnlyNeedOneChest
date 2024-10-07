@@ -22,6 +22,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.Recipe;
+import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;
@@ -54,9 +55,10 @@ public class RecipeProcessorBlockEntity extends BlockEntity implements Implement
             start:
             if (card.getItem() instanceof RecipeRecordCardItem cardItem) {
                 MinecraftServer server = ((ServerWorld) world).getServer();
-                Recipe<?> recipe = cardItem.getRecipe(server, card);
-                if (recipe != null) {
-                    ItemStack result = recipe.getOutput(server.getRegistryManager()).copy();
+                RecipeEntry<?> entry = cardItem.getRecipe(server, card);
+                if (entry != null) {
+                    Recipe<?> recipe = entry.value();
+                    ItemStack result = recipe.getResult(server.getRegistryManager()).copy();
                     if (result != null && !result.isEmpty()) {
                         entity.results.set(i, result.copy());
                     }
@@ -241,8 +243,8 @@ public class RecipeProcessorBlockEntity extends BlockEntity implements Implement
             if (!(card.getItem() instanceof RecipeRecordCardItem cardItem)) {
                 continue;
             }
-            Recipe<?> recipe = cardItem.getRecipe(server, card);
-            if (recipe != null && recipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(stack))) {
+            RecipeEntry<?> recipe = cardItem.getRecipe(server, card);
+            if (recipe != null && recipe.value().getIngredients().stream().anyMatch(ingredient -> ingredient.test(stack))) {
                 return true;
             }
         }
@@ -260,8 +262,8 @@ public class RecipeProcessorBlockEntity extends BlockEntity implements Implement
             if (!(card.getItem() instanceof RecipeRecordCardItem cardItem)) {
                 continue;
             }
-            Recipe<?> recipe = cardItem.getRecipe(server, card);
-            if (recipe != null && recipe.getOutput(server.getRegistryManager()).getItem() == stack.getItem()) {
+            RecipeEntry<?> recipe = cardItem.getRecipe(server, card);
+            if (recipe != null && recipe.value().getResult(server.getRegistryManager()).getItem() == stack.getItem()) {
                 return true;
             }
         }

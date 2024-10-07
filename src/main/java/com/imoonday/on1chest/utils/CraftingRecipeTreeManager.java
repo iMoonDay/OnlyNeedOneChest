@@ -6,10 +6,7 @@ import net.minecraft.item.ItemStackSet;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.recipe.CraftingRecipe;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.RecipeManager;
-import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.*;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
@@ -22,7 +19,7 @@ public class CraftingRecipeTreeManager {
     private static CraftingRecipeTreeManager MANAGER;
     private final RecipeManager recipeManager;
     private final DynamicRegistryManager registryManager;
-    private List<CraftingRecipe> recipes;
+    private List<RecipeEntry<CraftingRecipe>> recipes;
     private ItemStack2RecipesMap cache;
     private Thread loadThread;
 
@@ -51,11 +48,12 @@ public class CraftingRecipeTreeManager {
         this.loadThread = new Thread(() -> {
             this.recipes = new ArrayList<>(recipeManager.listAllOfType(RecipeType.CRAFTING));
             this.cache = new ItemStack2RecipesMap(false);
-            for (CraftingRecipe recipe : this.recipes) {
+            for (RecipeEntry<CraftingRecipe> entry : this.recipes) {
+                CraftingRecipe recipe = entry.value();
                 if (Thread.currentThread().isInterrupted()) {
                     break;
                 }
-                ItemStack stack = recipe.getOutput(registryManager);
+                ItemStack stack = recipe.getResult(registryManager);
                 if (stack.isEmpty()) {
                     continue;
                 }
@@ -66,10 +64,10 @@ public class CraftingRecipeTreeManager {
     }
 
     public List<CraftingRecipe> getRecipe(ItemStack stack) {
-        return recipes.stream().filter(recipe -> recipe.getOutput(registryManager).hasNbt() ? ItemStack.canCombine(stack, recipe.getOutput(registryManager)) : stack.isOf(recipe.getOutput(registryManager).getItem())).toList();
+        return recipes.stream().map(RecipeEntry::value).filter(recipe -> recipe.getResult(registryManager).hasNbt() ? ItemStack.canCombine(stack, recipe.getResult(registryManager)) : stack.isOf(recipe.getResult(registryManager).getItem())).toList();
     }
 
-    public List<CraftingRecipe> getRecipes() {
+    public List<RecipeEntry<CraftingRecipe>> getRecipes() {
         return new ArrayList<>(recipes);
     }
 
@@ -245,7 +243,7 @@ public class CraftingRecipeTreeManager {
     }
 
     public int getOutputCount(CraftingRecipe recipe) {
-        return recipe.getOutput(registryManager).getCount();
+        return recipe.getResult(registryManager).getCount();
     }
 
     private boolean areEqual(Set<ItemStack> itemStacks, Set<ItemStack> otherStacks, List<Map<Ingredient, Integer>> missingList, List<Map<Ingredient, Integer>> otherList) {

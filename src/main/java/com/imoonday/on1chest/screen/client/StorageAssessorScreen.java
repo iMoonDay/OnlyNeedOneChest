@@ -335,9 +335,9 @@ public class StorageAssessorScreen extends HandledScreen<StorageAssessorScreenHa
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double amount) {
         if (!Config.getInstance().isScrollOutside() && this.selectedSlot <= -1 && !this.isClickInScrollbar(mouseX, mouseY)) {
-            return super.mouseScrolled(mouseX, mouseY, amount);
+            return super.mouseScrolled(mouseX, mouseY, horizontalAmount, amount);
         }
         this.scrollPosition = this.handler.getScrollPosition(this.scrollPosition, amount);
         this.handler.scrollItems(this.scrollPosition);
@@ -369,7 +369,7 @@ public class StorageAssessorScreen extends HandledScreen<StorageAssessorScreenHa
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context);
+        this.renderBackground(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
 
         if (Config.getInstance().isUpdateOnInsert() && handler.itemList.stream().anyMatch(stack -> handler.itemListClient.stream().noneMatch(stack1 -> stack1.canCombineWith(stack)))) {
@@ -499,7 +499,7 @@ public class StorageAssessorScreen extends HandledScreen<StorageAssessorScreenHa
     @Override
     protected void handledScreenTick() {
         updateSearch();
-        searchBox.tick();
+//        searchBox.tick();
     }
 
     @Override

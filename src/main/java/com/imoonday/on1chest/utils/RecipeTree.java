@@ -2,10 +2,7 @@ package com.imoonday.on1chest.utils;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.CraftingRecipe;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.RecipeManager;
-import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.*;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.text.Text;
 import org.jetbrains.annotations.NotNull;
@@ -159,7 +156,7 @@ public class RecipeTree {
             Set<RecipeNode> set = new LinkedHashSet<>();
             recipeManager.listAllOfType(RecipeType.CRAFTING)
                     .stream()
-                    .filter(recipe -> filter(recipe) && ItemStack.canCombine(recipe.getOutput(registryManager), this.get()))
+                         .filter(recipe -> filter(recipe) && ItemStack.canCombine(recipe.value().getResult(registryManager), this.get()))
                     .map(recipe -> new RecipeNode(this, recipe))
                     .filter(Node::isValidNode)
                     .forEach(node -> addChild(set, node));
@@ -173,7 +170,7 @@ public class RecipeTree {
                 assert parent.parent != null;
                 assert parent.parent.parent != null;
                 int requiredCount = parent.parent.parent.getCount();
-                int resultCount = parent.parent.get().getOutput(registryManager).getCount();
+                int resultCount = parent.parent.get().value().getResult(registryManager).getCount();
                 return (int) Math.ceil((double) requiredCount / resultCount) * parent.count;
             } catch (Throwable ignored) {
                 System.out.println("计算数量失败 (迭代错误)");
@@ -181,11 +178,12 @@ public class RecipeTree {
             }
         }
 
-        private boolean filter(CraftingRecipe recipe) {
+        private boolean filter(RecipeEntry<CraftingRecipe> entry) {
+            CraftingRecipe recipe = entry.value();
             if (recipe.isEmpty()) return false;
             Node<?, ?, ?> node = this.parent;
             while (node != null) {
-                if (node instanceof RecipeNode recipeNode && recipe.getId().equals(recipeNode.get().getId())) {
+                if (node instanceof RecipeNode recipeNode && entry.id().equals(recipeNode.get().id())) {
                     return false;
                 }
                 node = node.parent;
@@ -225,16 +223,17 @@ public class RecipeTree {
         }
     }
 
-    public class RecipeNode extends Node<ItemNode, CraftingRecipe, IngredientNode> {
+    public class RecipeNode extends Node<ItemNode, RecipeEntry<CraftingRecipe>, IngredientNode> {
 
-        public RecipeNode(ItemNode parent, CraftingRecipe recipe) {
+        public RecipeNode(ItemNode parent, RecipeEntry<CraftingRecipe> recipe) {
             super(parent, recipe);
         }
 
         @Override
         protected Set<IngredientNode> generateChildren() {
             Set<IngredientNode> set = new LinkedHashSet<>();
-            this.get().getIngredients()
+            this.get().value()
+                .getIngredients()
                     .stream()
                     .filter(this::filter)
                     .map(ingredient -> new IngredientNode(this, ingredient))
@@ -259,14 +258,14 @@ public class RecipeTree {
         public boolean equals(Object o) {
             boolean equals = super.equals(o);
             if (!equals && o instanceof RecipeNode node) {
-                equals = this.get().getId().equals(node.get().getId());
+                equals = this.get().id().equals(node.get().id());
             }
             return equals;
         }
 
         @Override
         public String toString() {
-            return "配方: " + this.get().getId().toString();
+            return "配方: " + this.get().id().toString();
         }
     }
 

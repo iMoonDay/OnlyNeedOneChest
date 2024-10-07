@@ -50,6 +50,6 @@ public class StorageProcessorBlock extends StorageAccessorBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, ModBlockEntities.STORAGE_PROCESSOR_BLOCK_ENTITY, StorageAccessorBlockEntity::tick);
+        return world.isClient ? null : validateTicker(type, ModBlockEntities.STORAGE_PROCESSOR_BLOCK_ENTITY, StorageAccessorBlockEntity::tick);
     }
 }

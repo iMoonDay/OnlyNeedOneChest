@@ -1,6 +1,7 @@
 package com.imoonday.on1chest.utils;
 
 import com.imoonday.on1chest.blocks.entities.WirelessConnectorBlockEntity;
+import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -18,6 +19,10 @@ import java.util.stream.Collectors;
 public class NetworkState extends PersistentState {
 
     Set<NetworkRecorder> networks = new HashSet<>();
+
+    public static Type<NetworkState> getNetworkStateType() {
+        return new Type<>(NetworkState::new, NetworkState::createFromNbt, DataFixTypes.CHUNK);
+    }
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbt) {
@@ -42,7 +47,7 @@ public class NetworkState extends PersistentState {
     }
 
     public static NetworkState getNetworkState(MinecraftServer server) {
-        return server.getOverworld().getPersistentStateManager().getOrCreate(NetworkState::createFromNbt, NetworkState::new, "on1chest");
+        return server.getOverworld().getPersistentStateManager().getOrCreate(getNetworkStateType(), "on1chest");
     }
 
     public List<NetworkRecorder> getOtherNetworks(String id) {

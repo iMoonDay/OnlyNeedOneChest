@@ -8,12 +8,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.recipe.Recipe;
+import net.minecraft.recipe.CraftingRecipe;
+import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -22,8 +22,7 @@ public class RecipeRecordCardItem extends Item {
         super(settings);
     }
 
-    @Nullable
-    public Recipe<?> getRecipe(MinecraftServer server, ItemStack stack) {
+    public RecipeEntry<?> getRecipe(MinecraftServer server, ItemStack stack) {
         NbtCompound nbt = stack.getNbt();
         if (nbt == null || !nbt.contains("Recipe", NbtElement.STRING_TYPE)) {
             return null;
@@ -36,12 +35,12 @@ public class RecipeRecordCardItem extends Item {
         return server.getRecipeManager().get(identifier).orElse(null);
     }
 
-    public void setRecipe(ItemStack stack, @Nullable Recipe<?> recipe) {
+    public void setRecipe(ItemStack stack, RecipeEntry<CraftingRecipe> recipe) {
         if (recipe == null) {
             stack.getOrCreateNbt().remove("Recipe");
             return;
         }
-        stack.getOrCreateNbt().putString("Recipe", recipe.getId().toString());
+        stack.getOrCreateNbt().putString("Recipe", recipe.id().toString());
     }
 
     public DefaultedList<ItemStack> getItems(ItemStack stack) {

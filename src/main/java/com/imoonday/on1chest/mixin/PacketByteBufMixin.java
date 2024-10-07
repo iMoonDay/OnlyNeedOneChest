@@ -20,7 +20,7 @@ public abstract class PacketByteBufMixin {
     @Shadow
     public abstract int readInt();
 
-    @Inject(method = "writeItemStack", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/PacketByteBuf;writeNbt(Lnet/minecraft/nbt/NbtCompound;)Lnet/minecraft/network/PacketByteBuf;", shift = At.Shift.AFTER))
+    @Inject(method = "writeItemStack", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/PacketByteBuf;writeNbt(Lnet/minecraft/nbt/NbtElement;)Lnet/minecraft/network/PacketByteBuf;"))
     public void writeItemStack(ItemStack stack, CallbackInfoReturnable<PacketByteBuf> cir) {
         this.writeInt(stack.getCount());
     }
